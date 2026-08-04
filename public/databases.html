@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>Banco de Dados — REALPECADO</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body.page { padding-top: 60px; }
+
+    /* ── Toolbar: busca + filtro ── */
+    .db-toolbar { display: flex; gap: 0.8rem; margin-bottom: 1.4rem; flex-wrap: wrap; }
+    .db-search { flex: 1; min-width: 220px; }
+    .db-filter { width: 180px; }
+
+    /* ── Cards ── */
+    .db-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.1rem; }
+
+    .db-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      position: relative;
+      box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.5);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .db-card:hover { transform: translate(-2px, -2px); border-color: rgba(255, 59, 63, 0.3); box-shadow: 7px 7px 0 rgba(255, 59, 63, 0.12); }
+
+    .db-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.7rem; }
+    .db-card-name { font-weight: 700; color: var(--text); letter-spacing: 0.5px; }
+    .db-card-sub { font-family: var(--mono); font-size: 0.64rem; color: var(--text-dim); margin-top: 0.25rem; word-break: break-all; }
+
+    .db-card-info { display: flex; flex-direction: column; gap: 0.4rem; border-top: 1px dashed rgba(255, 255, 255, 0.08); padding-top: 0.8rem; }
+    .db-card-info-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; font-size: 0.72rem; color: var(--text-dim); }
+    .db-card-info-row span:first-child { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 1.5px; opacity: 0.7; }
+    .db-card-info-row span:last-child { color: var(--text); font-weight: 600; text-align: right; }
+
+    .db-card-actions { display: flex; gap: 0.4rem; margin-top: auto; flex-wrap: wrap; }
+    .db-card-actions .btn { flex: 1; }
+  </style>
+</head>
+<body class="page">
+
+  <nav class="navbar">
+    <a href="/" class="navbar-brand">REALPECADO</a>
+    <div class="navbar-right">
+      <a href="/dashboard" class="navbar-link">DASHBOARD</a>
+      <a href="/auth/logout" class="navbar-link">SAIR</a>
+    </div>
+  </nav>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">MENU</div>
+        <a href="/dashboard" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          DASHBOARD
+        </a>
+        <a href="/profile" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+          PERFIL
+        </a>
+        <a href="/plans" class="sidebar-link" id="plans-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          PLANOS
+        </a>
+        <a href="/databases" class="sidebar-link active">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>
+          BANCO DE DADOS
+        </a>
+        <a href="/docs" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          DOCUMENTAÇÃO
+        </a>
+        <a href="/support" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          SUPORTE
+        </a>
+      </div>
+
+      <div class="sidebar-section" id="admin-section" style="display:none;">
+        <div class="sidebar-label">ADMINISTRAÇÃO</div>
+        <a href="/staff" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          STAFF
+        </a>
+      </div>
+
+      <div class="sidebar-user" id="sidebar-user">
+        <div style="width:38px;height:38px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);"></div>
+        <div>
+          <div class="sidebar-username" id="sidebar-uname">—</div>
+          <div class="sidebar-plan" id="sidebar-plan">FREE</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <div class="page-title">BANCO DE DADOS<span>//</span></div>
+          <div class="page-sub">Crie e gerencie bancos SQLite para seus bots</div>
+        </div>
+        <button class="btn btn-primary" onclick="openCreateModal()">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          NOVO BANCO
+        </button>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row" id="db-stats">
+        <div class="stat-card">
+          <div class="stat-label">TOTAL</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">SQLITE</div>
+          <div class="stat-value" id="stat-sqlite">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">MYSQL</div>
+          <div class="stat-value" id="stat-mysql">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">OUTROS</div>
+          <div class="stat-value" id="stat-others">0</div>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="db-toolbar">
+        <input type="text" class="form-input db-search" id="db-search" placeholder="Buscar banco pelo nome..." oninput="applyFilter()">
+        <select class="form-select db-filter" id="db-filter" onchange="applyFilter()">
+          <option value="">TODOS OS TIPOS</option>
+          <option value="sqlite">SQLite</option>
+          <option value="mysql">MySQL</option>
+          <option value="postgresql">PostgreSQL</option>
+          <option value="mariadb">MariaDB</option>
+          <option value="mongodb">MongoDB</option>
+          <option value="redis">Redis</option>
+        </select>
+      </div>
+
+      <div id="dbs-container">
+        <div class="empty-state">
+          <div class="empty-state-title">CARREGANDO...</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ============ MODAL: Criar Banco ============ -->
+  <div class="modal-overlay" id="create-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">// NOVO BANCO</span>
+        <button class="modal-close" onclick="closeModal('create-modal')">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">NOME DO BANCO</label>
+        <input type="text" class="form-input" id="db-name" placeholder="meu_banco" maxlength="32">
+        <small class="text-dim text-xs" style="margin-top:0.3rem;display:block;">Somente letras, números, - e _</small>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">TIPO DE BANCO</label>
+        <select class="form-select" id="db-type" onchange="onTypeChange()">
+          <option value="sqlite">SQLite</option>
+          <option value="mysql">MySQL</option>
+          <option value="postgresql">PostgreSQL</option>
+          <option value="mariadb">MariaDB</option>
+          <option value="mongodb">MongoDB</option>
+          <option value="redis">Redis</option>
+        </select>
+      </div>
+
+      <div id="conn-fields" style="display:none;">
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label class="form-label">HOST</label>
+            <input type="text" class="form-input" id="db-host" placeholder="localhost" maxlength="120">
+          </div>
+          <div class="form-group">
+            <label class="form-label">PORTA</label>
+            <input type="text" class="form-input" id="db-port" placeholder="3306" maxlength="8">
+          </div>
+        </div>
+        <div class="grid grid-2">
+          <div class="form-group">
+            <label class="form-label">USUÁRIO</label>
+            <input type="text" class="form-input" id="db-username" placeholder="root" maxlength="80">
+          </div>
+          <div class="form-group">
+            <label class="form-label">SENHA</label>
+            <input type="password" class="form-input" id="db-password" placeholder="••••••••" maxlength="120">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">NOME DO DATABASE</label>
+          <input type="text" class="form-input" id="db-dbname" placeholder="meu_banco" maxlength="80">
+          <small class="text-dim text-xs" style="margin-top:0.3rem;display:block;">Deixe em branco para usar o nome do banco</small>
+        </div>
+      </div>
+
+      <div class="flex gap-1" style="margin-top:1.5rem;">
+        <button class="btn btn-primary" id="create-btn" style="flex:1;" onclick="createDb()">CRIAR</button>
+        <button class="btn btn-outline" onclick="closeModal('create-modal')">CANCELAR</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script src="/js/sparks.js"></script>
+  <script src="/js/announcements.js"></script>
+  <script>
+    const DB_DEFAULT_PORTS = { mysql: '3306', postgresql: '5432', mariadb: '3306', mongodb: '27017', redis: '6379' };
+    const TYPE_LABELS = { sqlite: 'SQLITE', mysql: 'MYSQL', postgresql: 'POSTGRE', mariadb: 'MARIADB', mongodb: 'MONGO', redis: 'REDIS' };
+    const OWNER_ID = '1473070694425301205';
+
+    let allDbs = [];
+
+    async function init() {
+      const res = await fetch('/auth/me');
+      const data = await res.json();
+      if (!data.authenticated) { window.location.href = '/'; return; }
+
+      const avatarUrl = data.user.avatar
+        ? `https://cdn.discordapp.com/avatars/${data.user.discord_id}/${data.user.avatar}.png?size=64`
+        : `https://cdn.discordapp.com/embed/avatars/0.png`;
+      document.getElementById('sidebar-user').innerHTML = `
+        <img src="${avatarUrl}" class="sidebar-avatar" alt="avatar">
+        <div>
+          <div class="sidebar-username">${escHtml(data.user.username)}</div>
+          <div class="sidebar-plan">${(data.user.plan_name || data.user.plan || 'FREE').toUpperCase()}</div>
+        </div>`;
+
+      if (data.user.is_admin) {
+        document.getElementById('admin-section').style.display = '';
+      }
+      if (data.user.discord_id !== OWNER_ID) {
+        const pl = document.getElementById('plans-link');
+        if (pl) pl.style.display = 'none';
+      }
+
+      loadDbs();
+    }
+
+    async function loadDbs() {
+      try {
+        const res = await fetch('/api/databases');
+        allDbs = await res.json();
+        renderStats();
+        applyFilter();
+      } catch (e) {
+        toast('error', 'Erro ao carregar bancos');
+      }
+    }
+
+    function renderStats() {
+      const total   = allDbs.length;
+      const sqlite  = allDbs.filter(d => d.type === 'sqlite').length;
+      const mysql   = allDbs.filter(d => d.type === 'mysql').length;
+      document.getElementById('stat-total').textContent  = total;
+      document.getElementById('stat-sqlite').textContent = sqlite;
+      document.getElementById('stat-mysql').textContent  = mysql;
+      document.getElementById('stat-others').textContent = total - sqlite - mysql;
+    }
+
+    function applyFilter() {
+      const q = (document.getElementById('db-search').value || '').toLowerCase().trim();
+      const t = document.getElementById('db-filter').value;
+      const list = allDbs.filter(db => {
+        if (t && db.type !== t) return false;
+        if (q && !db.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      renderDbs(list);
+    }
+
+    function formatSize(bytes) {
+      if (!bytes) return '0 KB';
+      const kb = bytes / 1024;
+      if (kb < 1024) return kb.toFixed(1) + ' KB';
+      return (kb / 1024).toFixed(2) + ' MB';
+    }
+
+    function formatDate(iso) {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function buildConnStr(db) {
+      const { type, username, password, host, port, dbname } = db;
+      const h = host || 'localhost';
+      const p = port || DB_DEFAULT_PORTS[type] || '';
+      if (type === 'redis') return `redis://:${password || ''}@${h}:${p}`;
+      return `${type}://${username || ''}${password ? ':' + password : ''}@${h}:${p}/${dbname || ''}`;
+    }
+
+    function copyConn(id) {
+      const db = allDbs.find(d => d.id === id);
+      if (!db) return;
+      copyText(buildConnStr(db), 'String de conexão copiada!');
+    }
+
+    function renderDbs(list) {
+      const container = document.getElementById('dbs-container');
+
+      if (!allDbs.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-title">NENHUM BANCO CRIADO</div>
+            <div class="empty-state-sub">Crie um banco SQLite, MySQL, PostgreSQL, MongoDB e mais</div>
+            <button class="btn btn-primary" onclick="openCreateModal()">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              CRIAR BANCO
+            </button>
+          </div>`;
+        return;
+      }
+
+      if (!list.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-title">NADA ENCONTRADO</div>
+            <div class="empty-state-sub">Nenhum banco bate com a busca atual</div>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="db-grid">
+          ${list.map(db => {
+            const sub = db.type === 'sqlite'
+              ? (db.filename || 'arquivo local')
+              : `${escHtml(db.host || 'localhost')}:${escHtml(db.port || '')}`;
+            const sizeText = db.type === 'sqlite' ? formatSize(db.size) : '—';
+            return `
+              <div class="db-card">
+                <div class="db-card-head">
+                  <div>
+                    <div class="db-card-name">${escHtml(db.name)}</div>
+                    <div class="db-card-sub">${escHtml(sub)}</div>
+                  </div>
+                  <span class="badge badge-admin">${TYPE_LABELS[db.type] || escHtml(db.type).toUpperCase()}</span>
+                </div>
+                <div class="db-card-info">
+                  <div class="db-card-info-row"><span>CRIADO</span><span>${formatDate(db.created_at)}</span></div>
+                  <div class="db-card-info-row"><span>TAMANHO</span><span>${sizeText}</span></div>
+                </div>
+                <div class="db-card-actions">
+                  ${db.type === 'sqlite'
+                    ? `<a class="btn btn-outline btn-sm" href="/api/databases/${db.id}/download" title="Baixar arquivo .db">
+                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+                         BAIXAR
+                       </a>`
+                    : `<button class="btn btn-outline btn-sm" onclick="copyConn('${db.id}')" title="Copiar string de conexão">
+                         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                         CONEXÃO
+                       </button>`}
+                  <button class="btn btn-danger btn-sm" onclick="deleteDb('${db.id}','${escJs(db.name)}')">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg>
+                    DELETAR
+                  </button>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>`;
+    }
+
+    function openCreateModal() {
+      document.getElementById('create-modal').classList.add('active');
+      document.getElementById('db-name').focus();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+    }
+
+    function onTypeChange() {
+      const type = document.getElementById('db-type').value;
+      const connFields = document.getElementById('conn-fields');
+      connFields.style.display = type === 'sqlite' ? 'none' : '';
+      if (type !== 'sqlite') {
+        const portEl = document.getElementById('db-port');
+        if (!portEl.value || DB_DEFAULT_PORTS[type] === portEl.value) portEl.value = DB_DEFAULT_PORTS[type] || '';
+      }
+    }
+
+    async function createDb() {
+      const name = document.getElementById('db-name').value.trim();
+      if (!name) { toast('error', 'Digite um nome'); return; }
+
+      const type = document.getElementById('db-type').value;
+      const payload = {
+        name,
+        type,
+        host: document.getElementById('db-host').value.trim(),
+        port: document.getElementById('db-port').value.trim(),
+        username: document.getElementById('db-username').value.trim(),
+        password: document.getElementById('db-password').value,
+        dbname: document.getElementById('db-dbname').value.trim()
+      };
+
+      if (type !== 'sqlite' && !payload.host) {
+        toast('error', 'Informe o host do servidor');
+        return;
+      }
+
+      const btn = document.getElementById('create-btn');
+      btn.disabled = true;
+      btn.textContent = 'CRIANDO...';
+
+      try {
+        const res = await fetch('/api/databases', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success) {
+          toast('success', 'Banco criado');
+          closeModal('create-modal');
+          document.getElementById('db-name').value = '';
+          document.getElementById('db-host').value = '';
+          document.getElementById('db-port').value = '';
+          document.getElementById('db-username').value = '';
+          document.getElementById('db-password').value = '';
+          document.getElementById('db-dbname').value = '';
+          loadDbs();
+        } else {
+          toast('error', data.error || 'Erro ao criar');
+        }
+      } catch (e) {
+        toast('error', 'Erro de conexão');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'CRIAR';
+      }
+    }
+
+    async function deleteDb(id, name) {
+      if (!confirm(`Deletar o banco "${name}"? Esta ação não pode ser desfeita.`)) return;
+      try {
+        const res = await fetch(`/api/databases/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) {
+          toast('success', 'Banco deletado');
+          loadDbs();
+        } else {
+          toast('error', data.error || 'Erro');
+        }
+      } catch (e) {
+        toast('error', 'Erro de conexão');
+      }
+    }
+
+    document.getElementById('db-name').addEventListener('keydown', e => {
+      if (e.key === 'Enter') createDb();
+    });
+
+    document.querySelectorAll('.modal-overlay').forEach(el => {
+      el.addEventListener('click', (e) => {
+        if (e.target === el) closeModal(el.id);
+      });
+    });
+
+    function copyText(text, msg) {
+      const done = () => toast('success', msg || 'Copiado!');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else fallbackCopy(text, done);
+    }
+    function fallbackCopy(text, done) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (_) { toast('error', 'Não foi possível copiar'); }
+      document.body.removeChild(ta);
+    }
+
+    function toast(type, msg) {
+      const el = document.createElement('div');
+      el.className = `toast toast-${type}`;
+      el.textContent = msg;
+      document.getElementById('toast-container').appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    function escHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    function escJs(str) {
+      return String(str)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '\\"')
+        .replace(/\n/g, '\\n')
+        .replace(/\r/g, '\\r')
+        .replace(/\u2028/g, '\\u2028')
+        .replace(/\u2029/g, '\\u2029');
+    }
+
+    init();
+    connectAnnouncements();
+  </script>
+</body>
+</html>

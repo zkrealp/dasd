@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>Perfil — REALPECADO</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body.page { padding-top: 60px; }
+
+    .profile-page { max-width: 900px; margin: 0 auto; padding: 2.2rem 2.4rem; position: relative; z-index: 1; }
+
+    /* ── Hero card ── */
+    .profile-hero {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.5);
+    }
+
+    .profile-banner {
+      height: 100px;
+      background:
+        radial-gradient(520px 240px at 82% -30%, rgba(255, 59, 63, 0.55), transparent 62%),
+        linear-gradient(120deg, #150304, #2a0a0c 55%, #000);
+      border-bottom: 1px solid rgba(255, 59, 63, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+    .profile-banner::after {
+      content: 'REALPECADO';
+      position: absolute;
+      right: 1rem; bottom: 0.5rem;
+      font-family: var(--display);
+      font-size: 3rem;
+      font-weight: 800;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255, 255, 255, 0.07);
+      letter-spacing: 4px;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .profile-hero-body {
+      display: flex;
+      align-items: flex-end;
+      gap: 1.4rem;
+      padding: 0 2rem 1.6rem;
+      flex-wrap: wrap;
+    }
+
+    .profile-avatar-wrap { position: relative; margin-top: -52px; flex-shrink: 0; }
+    .profile-avatar {
+      width: 104px; height: 104px;
+      border-radius: 50%;
+      border: 3px solid var(--bg);
+      outline: 2px solid rgba(255, 59, 63, 0.55);
+      box-shadow: 0 0 28px var(--red-glow-strong);
+      background: var(--bg3);
+      object-fit: cover;
+      display: block;
+    }
+    .profile-avatar-placeholder {
+      width: 104px; height: 104px;
+      border-radius: 50%;
+      border: 3px solid var(--bg);
+      outline: 2px solid rgba(255, 59, 63, 0.55);
+      background: var(--bg3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--display);
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: var(--red-strong);
+    }
+
+    .profile-info { flex: 1; min-width: 220px; padding-top: 1.1rem; }
+    .profile-name { font-family: var(--display); font-size: 1.7rem; font-weight: 800; color: var(--text); letter-spacing: 0.5px; }
+    .profile-id { font-size: 0.72rem; color: var(--text-dim); letter-spacing: 1px; margin-top: 0.2rem; font-family: 'Consolas', monospace; }
+
+    .profile-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.8rem; }
+
+    .profile-badge {
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 0.28rem 0.8rem;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      border-radius: 99px;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .profile-badge.admin { border-color: var(--border-strong); color: var(--red-strong); background: var(--red-glow); }
+    .profile-badge.owner { border-color: var(--border-strong); color: #fff; background: var(--red); box-shadow: 0 0 14px var(--red-glow-strong); }
+    .profile-badge.plan-pro { border-color: rgba(255,170,0,0.4); color: #ffaa00; }
+
+    .profile-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; padding-top: 1.1rem; }
+
+    /* ── Stats ── */
+    .profile-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
+
+    .pstat {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.4rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.2s ease;
+    }
+    .pstat:hover { transform: translateY(-3px); border-color: rgba(229, 72, 77, 0.3); }
+    .pstat::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 30%; right: 30%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--red), transparent);
+    }
+    .pstat-val { font-family: var(--display); font-size: 2rem; font-weight: 800; color: var(--red-strong); line-height: 1; margin-bottom: 0.4rem; }
+    .pstat-label { font-size: 0.62rem; font-weight: 700; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; }
+
+    /* ── Colunas: plano + informações ── */
+    .profile-cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1rem; margin-bottom: 2rem; }
+
+    .plan-box, .info-box {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.6rem 1.7rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .plan-box.featured { border-color: rgba(255, 59, 63, 0.45); }
+
+    .box-label { font-family: var(--mono); font-size: 0.62rem; font-weight: 700; color: var(--text-dim); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.9rem; display: flex; align-items: center; gap: 0.5rem; }
+    .box-label svg { color: var(--red-strong); }
+
+    .plan-box-name { font-family: var(--display); font-size: 1.5rem; font-weight: 800; color: #fff; }
+    .plan-box-price { font-family: var(--display); font-size: 2.1rem; font-weight: 800; color: var(--red-strong); margin: 0.3rem 0 0.2rem; }
+    .plan-box-price span { font-size: 0.78rem; color: var(--text-dim); font-family: var(--font); font-weight: 500; }
+
+    .plan-feat-list { list-style: none; margin: 1rem 0 1.2rem; }
+    .plan-feat-list li { font-size: 0.78rem; color: var(--text-dim); padding: 0.32rem 0; display: flex; align-items: center; gap: 0.55rem; }
+    .plan-feat-list li svg { color: var(--red-strong); flex-shrink: 0; }
+    .plan-box-actions { display: flex; gap: 0.5rem; }
+
+    .info-grid { display: grid; grid-template-columns: 1fr; gap: 0.9rem; }
+    .info-item { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; padding-bottom: 0.7rem; border-bottom: 1px dashed rgba(255, 255, 255, 0.08); }
+    .info-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .info-label { font-family: var(--mono); font-size: 0.6rem; font-weight: 700; color: var(--text-dim); letter-spacing: 1.5px; text-transform: uppercase; flex-shrink: 0; }
+    .info-value { font-size: 0.85rem; font-weight: 600; color: var(--text); text-align: right; word-break: break-all; }
+
+    /* ── Meus bots ── */
+    .bots-box { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.6rem 1.7rem; margin-bottom: 2rem; }
+    .bots-box-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem; flex-wrap: wrap; gap: 0.6rem; }
+
+    .bot-item {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      padding: 0.8rem 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.07);
+    }
+    .bot-item:last-child { border-bottom: none; }
+    .bot-item-icon {
+      width: 36px; height: 36px;
+      border-radius: 9px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--red-strong);
+      flex-shrink: 0;
+    }
+    .bot-item-name { font-weight: 700; color: var(--text); font-size: 0.88rem; }
+    .bot-item-file { font-family: var(--mono); font-size: 0.64rem; color: var(--text-dim); margin-top: 0.15rem; }
+    .bot-item-right { margin-left: auto; display: flex; align-items: center; gap: 0.7rem; }
+    .bot-item-uptime { font-family: var(--mono); font-size: 0.66rem; color: var(--text-dim); }
+
+    /* ── Danger zone ── */
+    .danger-zone {
+      border: 1px solid rgba(229, 72, 77, 0.35);
+      border-radius: var(--radius);
+      padding: 1.6rem 1.8rem;
+      background: rgba(229, 72, 77, 0.04);
+    }
+    .danger-title { font-size: 0.7rem; font-weight: 700; color: #ff6b6f; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.5rem; }
+    .danger-desc { font-size: 0.78rem; color: var(--text-dim); margin-bottom: 1.2rem; line-height: 1.7; }
+
+    @media (max-width: 760px) {
+      .profile-page { padding: 1.2rem; }
+      .profile-hero-body { flex-direction: column; align-items: flex-start; }
+      .profile-actions { padding-top: 0; }
+      .profile-cols { grid-template-columns: 1fr; }
+      .profile-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body class="page">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="/" class="navbar-brand">REALPECADO</a>
+    <div class="navbar-right">
+      <a href="/dashboard" class="navbar-link">DASHBOARD</a>
+      <a href="/auth/logout" class="navbar-link">SAIR</a>
+    </div>
+  </nav>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">MENU</div>
+        <a href="/dashboard" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          DASHBOARD
+        </a>
+        <a href="/profile" class="sidebar-link active">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+          PERFIL
+        </a>
+        <a href="/plans" class="sidebar-link" id="plans-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          PLANOS
+        </a>
+        <a href="/databases" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>
+          BANCO DE DADOS
+        </a>
+        <a href="/docs" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          DOCUMENTAÇÃO
+        </a>
+        <a href="/support" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          SUPORTE
+        </a>
+      </div>
+
+      <div class="sidebar-section" id="admin-section" style="display:none;">
+        <div class="sidebar-label">ADMINISTRAÇÃO</div>
+        <a href="/staff" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          STAFF
+        </a>
+      </div>
+
+      <div class="sidebar-user" id="sidebar-user">
+        <div style="width:38px;height:38px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);"></div>
+        <div>
+          <div class="sidebar-username" id="sidebar-uname">—</div>
+          <div class="sidebar-plan" id="sidebar-plan">FREE</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <div class="page-title">PERFIL<span>//</span></div>
+          <div class="page-sub">Suas informações, planos e bots</div>
+        </div>
+      </div>
+
+      <!-- Hero -->
+      <div class="profile-hero">
+        <div class="profile-banner"></div>
+        <div class="profile-hero-body">
+          <div class="profile-avatar-wrap">
+            <div class="profile-avatar-placeholder" id="avatar-placeholder">?</div>
+          </div>
+          <div class="profile-info">
+            <div class="profile-name" id="profile-name">Carregando...</div>
+            <div class="profile-id" id="profile-discord-id">ID: —</div>
+            <div class="profile-badges" id="profile-badges">
+              <span class="profile-badge" id="badge-plan">FREE</span>
+            </div>
+          </div>
+          <div class="profile-actions">
+            <button class="btn btn-outline btn-sm" onclick="copyDiscordId()" title="Copiar seu Discord ID">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              COPIAR ID
+            </button>
+            <button class="btn btn-outline btn-sm" onclick="copyUsername()" title="Copiar seu usuário do Discord">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              COPIAR USUÁRIO
+            </button>
+            <a class="btn btn-primary btn-sm" href="https://discord.gg/SJ2aTfbgaT" target="_blank" title="Entrar no nosso Discord">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+              DISCORD
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="profile-stats">
+        <div class="pstat">
+          <div class="pstat-val" id="pstat-total">0</div>
+          <div class="pstat-label">BOTS TOTAIS</div>
+        </div>
+        <div class="pstat">
+          <div class="pstat-val" id="pstat-online">0</div>
+          <div class="pstat-label">BOTS ONLINE</div>
+        </div>
+        <div class="pstat">
+          <div class="pstat-val" id="pstat-offline">0</div>
+          <div class="pstat-label">BOTS OFFLINE</div>
+        </div>
+        <div class="pstat">
+          <div class="pstat-val" id="pstat-since">—</div>
+          <div class="pstat-label">MEMBRO DESDE</div>
+        </div>
+      </div>
+
+      <!-- Plano + Informações -->
+      <div class="profile-cols">
+        <div class="plan-box" id="plan-box">
+          <div class="box-label">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+            SEU PLANO
+          </div>
+          <div class="plan-box-name" id="plan-name">CARREGANDO...</div>
+          <div class="plan-box-price" id="plan-price">—</div>
+          <ul class="plan-feat-list" id="plan-features"></ul>
+          <div class="plan-box-actions" id="plan-actions">
+            <a href="/plans" class="btn btn-primary" style="flex:1;" id="swap-plan-link">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              TROCAR PLANO
+            </a>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <div class="box-label">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+            INFORMAÇÕES
+          </div>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="info-label">USUÁRIO</span>
+              <span class="info-value" id="info-username">—</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">DISCORD ID</span>
+              <span class="info-value" id="info-discord-id">—</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">EMAIL</span>
+              <span class="info-value" id="info-email">—</span>
+            </div>
+            <div class="info-item">
+              <span class="info-label">CONTA CRIADA</span>
+              <span class="info-value" id="info-created">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meus bots -->
+      <div class="bots-box">
+        <div class="bots-box-head">
+          <div class="box-label" style="margin-bottom:0;">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M12 8V6a2 2 0 0 0-2-2"/><circle cx="9" cy="12" r="0.5"/><circle cx="15" cy="12" r="0.5"/></svg>
+            MEUS BOTS
+          </div>
+          <a href="/dashboard" class="btn btn-ghost btn-sm">
+            VER NO DASHBOARD
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+        <div id="bots-list">
+          <div class="bot-item">
+            <div class="bot-item-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M12 8V6a2 2 0 0 0-2-2"/></svg></div>
+            <div>
+              <div class="bot-item-name">Carregando...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Danger zone -->
+      <div class="danger-zone">
+        <div class="danger-title">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          ZONA DE PERIGO
+        </div>
+        <div class="danger-desc">
+          Ao sair da conta, sua sessão será encerrada. Todos os seus bots continuarão rodando normalmente.
+        </div>
+        <a href="/auth/logout" class="btn btn-danger">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+          SAIR DA CONTA
+        </a>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script src="/js/sparks.js"></script>
+  <script src="/js/announcements.js"></script>
+  <script>
+    const OWNER_ID = '1473070694425301205';
+    const DISCORD_INVITE = 'https://discord.gg/SJ2aTfbgaT';
+
+    let currentUser = null;
+    let fullUser = null;
+
+    async function init() {
+      const authRes = await fetch('/auth/me');
+      const authData = await authRes.json();
+      if (!authData.authenticated) { window.location.href = '/'; return; }
+
+      currentUser = authData.user;
+      const user = currentUser;
+
+      // Planos ainda não lançados: esconde a opção de trocar plano (dono sempre vê)
+      if (!authData.plans_launched && user.discord_id !== OWNER_ID) {
+        const swap = document.getElementById('swap-plan-link');
+        if (swap) swap.style.display = 'none';
+      }
+
+      const avatarUrl = user.avatar
+        ? `https://cdn.discordapp.com/avatars/${user.discord_id}/${user.avatar}.png?size=128`
+        : null;
+
+      if (avatarUrl) {
+        document.getElementById('avatar-placeholder').outerHTML = `
+          <img src="${avatarUrl}" class="profile-avatar" alt="avatar" id="profile-avatar">`;
+      } else {
+        document.getElementById('avatar-placeholder').textContent = user.username[0].toUpperCase();
+      }
+
+      document.getElementById('sidebar-uname').textContent = user.username;
+      document.getElementById('sidebar-plan').textContent = (user.plan_name || user.plan || 'FREE').toUpperCase();
+      document.getElementById('sidebar-user').innerHTML = `
+        <img src="${user.avatar
+          ? `https://cdn.discordapp.com/avatars/${user.discord_id}/${user.avatar}.png?size=64`
+          : `https://cdn.discordapp.com/embed/avatars/0.png`}" class="sidebar-avatar" alt="avatar">
+        <div>
+          <div class="sidebar-username">${escHtml(user.username)}</div>
+          <div class="sidebar-plan">${(user.plan_name || user.plan || 'FREE').toUpperCase()}</div>
+        </div>`;
+
+      if (user.is_admin) {
+        document.getElementById('admin-section').style.display = '';
+      }
+      if (user.discord_id !== OWNER_ID) {
+        const pl = document.getElementById('plans-link');
+        if (pl) pl.style.display = 'none';
+      }
+
+      document.getElementById('profile-name').textContent = user.username;
+      document.getElementById('profile-discord-id').textContent = 'ID: ' + user.discord_id;
+      document.getElementById('info-username').textContent = user.username;
+      document.getElementById('info-discord-id').textContent = user.discord_id;
+
+      const badgesEl = document.getElementById('profile-badges');
+      let badges = `<span class="profile-badge ${user.plan === 'pro' ? 'plan-pro' : ''}">${(user.plan_name || user.plan || 'FREE').toUpperCase()}</span>`;
+      if (user.is_admin) badges += `<span class="profile-badge admin">ADMIN</span>`;
+      if (user.discord_id === OWNER_ID) badges += `<span class="profile-badge owner">DONO</span>`;
+      badgesEl.innerHTML = badges;
+
+      // Informações completas
+      const userRes = await fetch('/api/user');
+      fullUser = await userRes.json();
+      document.getElementById('info-email').textContent = fullUser.email || '—';
+      if (fullUser.created_at) {
+        const date = new Date(fullUser.created_at);
+        document.getElementById('info-created').textContent = date.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        document.getElementById('pstat-since').textContent = date.toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }).toUpperCase();
+      }
+
+      // Stats + bots
+      const statsRes = await fetch('/api/stats');
+      const stats = await statsRes.json();
+      document.getElementById('pstat-total').textContent = stats.totalBots;
+      document.getElementById('pstat-online').textContent = stats.onlineBots;
+      document.getElementById('pstat-offline').textContent = stats.totalBots - stats.onlineBots;
+
+      const botsRes = await fetch('/api/bots');
+      const bots = await botsRes.json();
+      renderBots(bots);
+
+      loadPlan(fullUser);
+    }
+
+    async function loadPlan(user) {
+      const planKey = (user.plan_name || user.plan || 'FREE');
+      try {
+        const res = await fetch('/api/plans');
+        const plans = await res.json();
+        const plan = plans.find(p =>
+          (user.plan_id && String(p.id) === String(user.plan_id)) ||
+          String(p.name).toLowerCase() === String(planKey).toLowerCase()
+        ) || null;
+        const box = document.getElementById('plan-box');
+        box.classList.toggle('featured', !!(plan && plan.featured));
+
+        if (plan) {
+          document.getElementById('plan-name').textContent = plan.name.toUpperCase();
+          document.getElementById('plan-price').innerHTML = `${plan.currency || 'R$'}${plan.price} <span>/mês</span>`;
+          document.getElementById('plan-features').innerHTML = (plan.features || []).map(f => `
+            <li>
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+              ${escHtml(f)}
+            </li>`).join('') || '<li style="color:var(--text-dim);">Sem benefícios listados</li>';
+        } else {
+          document.getElementById('plan-name').textContent = (planKey || 'FREE').toUpperCase();
+          document.getElementById('plan-price').textContent = '—';
+          document.getElementById('plan-features').innerHTML = '<li style="color:var(--text-dim);">Plano não encontrado</li>';
+        }
+      } catch (e) {
+        document.getElementById('plan-name').textContent = (planKey || 'FREE').toUpperCase();
+      }
+    }
+
+    function renderBots(bots) {
+      const el = document.getElementById('bots-list');
+      if (!bots.length) {
+        el.innerHTML = `
+          <div class="bot-item">
+            <div class="bot-item-icon"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M12 8V6a2 2 0 0 0-2-2"/></svg></div>
+            <div>
+              <div class="bot-item-name">Você ainda não tem bots</div>
+              <div class="bot-item-file">Suba seu primeiro bot no dashboard</div>
+            </div>
+            <div class="bot-item-right">
+              <a href="/dashboard" class="btn btn-outline btn-sm">ENVIAR</a>
+            </div>
+          </div>`;
+        return;
+      }
+      el.innerHTML = bots.map(b => `
+        <div class="bot-item">
+          <div class="bot-item-icon">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M12 8V6a2 2 0 0 0-2-2"/><circle cx="9" cy="12" r="0.5"/><circle cx="15" cy="12" r="0.5"/></svg>
+          </div>
+          <div>
+            <div class="bot-item-name">${escHtml(b.name)}</div>
+            <div class="bot-item-file">${escHtml(b.main_file || 'index.js')}</div>
+          </div>
+          <div class="bot-item-right">
+            <span class="bot-item-uptime">${b.status === 'online' ? fmtUptime(b.uptime) : '—'}</span>
+            <span class="badge ${b.status === 'online' ? 'badge-online' : b.status === 'starting' ? 'badge-starting' : 'badge-offline'}">${b.status.toUpperCase()}</span>
+          </div>
+        </div>`).join('');
+    }
+
+    function fmtUptime(sec) {
+      if (!sec && sec !== 0) return '—';
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      if (h) return `${h}h ${m}m`;
+      return `${m}m`;
+    }
+
+    function copyDiscordId() {
+      if (!currentUser) return;
+      copyText(currentUser.discord_id, 'Discord ID copiado!');
+    }
+    function copyUsername() {
+      if (!currentUser) return;
+      copyText(currentUser.username, 'Usuário copiado!');
+    }
+
+    function copyText(text, msg) {
+      const done = () => toast('success', msg || 'Copiado!');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else fallbackCopy(text, done);
+    }
+    function fallbackCopy(text, done) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (_) { toast('error', 'Não foi possível copiar'); }
+      document.body.removeChild(ta);
+    }
+
+    function toast(type, msg) {
+      const el = document.createElement('div');
+      el.className = `toast toast-${type}`;
+      el.textContent = msg;
+      document.getElementById('toast-container').appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    function escHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    init();
+    connectAnnouncements();
+  </script>
+</body>
+</html>

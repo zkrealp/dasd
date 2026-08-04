@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>404 — REALPECADO</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .err-page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .err-code {
+      font-family: var(--display);
+      font-size: clamp(5rem, 20vw, 12rem);
+      font-weight: 800;
+      color: transparent;
+      -webkit-text-stroke: 2px var(--red-strong);
+      opacity: 0.3;
+      line-height: 1;
+    }
+    .err-msg {
+      font-family: var(--font);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      letter-spacing: 3px;
+      margin-top: 1rem;
+      margin-bottom: 2rem;
+    }
+    .err-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="err-page">
+    <div class="err-code">404</div>
+    <div class="err-msg">PÁGINA NÃO ENCONTRADA</div>
+    <a href="/" class="btn btn-outline err-back">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      VOLTAR
+    </a>
+  </div>
+  <script src="/js/sparks.js"></script>
+</body>
+</html>

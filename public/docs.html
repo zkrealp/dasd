@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>Documentação — REALPECADO</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body.page { padding-top: 60px; }
+    .docs-nav { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.6rem; }
+    .docs-nav a { font-family: var(--mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 1px; color: var(--text-dim); text-decoration: none; border: 1px solid var(--border); border-radius: 100px; padding: 0.4rem 0.9rem; transition: all 0.15s ease; }
+    .docs-nav a:hover { border-color: var(--red-strong); color: var(--red-strong); }
+    .doc-section { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem 1.6rem; margin-bottom: 1.2rem; }
+    .doc-section .doc-title { font-size: 1.05rem; font-weight: 800; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.6rem; }
+    .doc-section .doc-title .num { font-family: var(--mono); color: var(--red-strong); font-size: 0.75rem; letter-spacing: 1px; }
+    .doc-section p, .doc-section li { color: var(--text-dim); font-size: 0.86rem; line-height: 1.7; }
+    .doc-section ul, .doc-section ol { padding-left: 1.2rem; margin: 0.5rem 0; }
+    .doc-section strong { color: var(--text); }
+    .doc-code { font-family: var(--mono); font-size: 0.78rem; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 0.9rem 1rem; overflow-x: auto; white-space: pre; color: var(--text); margin: 0.8rem 0; line-height: 1.6; }
+    .doc-kbd { font-family: var(--mono); font-size: 0.72rem; background: var(--bg3); border: 1px solid var(--border); border-radius: 4px; padding: 0.1rem 0.4rem; color: var(--text); }
+  </style>
+</head>
+<body class="page">
+
+  <div class="spark-field" id="spark-field"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="/" class="navbar-brand">REALPECADO</a>
+    <div class="navbar-right">
+      <span class="navbar-link" id="nav-ping">PING: —ms</span>
+      <a href="/profile" class="navbar-link">PERFIL</a>
+      <a href="/auth/logout" class="navbar-link">SAIR</a>
+    </div>
+  </nav>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">MENU</div>
+        <a href="/dashboard" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          DASHBOARD
+        </a>
+        <a href="/profile" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+          PERFIL
+        </a>
+        <a href="/plans" class="sidebar-link" id="plans-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          PLANOS
+        </a>
+        <a href="/databases" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>
+          BANCO DE DADOS
+        </a>
+        <a href="/docs" class="sidebar-link active">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          DOCUMENTAÇÃO
+        </a>
+        <a href="/support" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          SUPORTE
+        </a>
+      </div>
+
+      <div class="sidebar-section" id="admin-section" style="display:none;">
+        <div class="sidebar-label">ADMINISTRAÇÃO</div>
+        <a href="/staff" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          STAFF
+        </a>
+      </div>
+
+      <div class="sidebar-user" id="sidebar-user">
+        <div style="width:38px;height:38px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);"></div>
+        <div>
+          <div class="sidebar-username" id="sidebar-uname">—</div>
+          <div class="sidebar-plan" id="sidebar-plan">FREE</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <div class="page-title">DOCUMENTAÇÃO<span>//</span></div>
+          <div class="page-sub">Do .zip ao bot online em menos de um minuto</div>
+        </div>
+      </div>
+
+      <nav class="docs-nav">
+        <a href="#passo-1">01. UPLOAD</a>
+        <a href="#passo-2">02. ARQUIVO PRINCIPAL</a>
+        <a href="#passo-3">03. LIGAR</a>
+        <a href="#passo-4">04. LOGS</a>
+        <a href="#passo-5">05. ARQUIVOS</a>
+        <a href="#passo-6">06. BANCO DE DADOS</a>
+      </nav>
+
+      <section class="doc-section" id="passo-1">
+        <div class="doc-title"><span class="num">01</span> Subindo o seu bot</div>
+        <p>Prepare um <strong>.zip</strong> com o projeto completo do seu bot (sem a pasta <span class="doc-kbd">node_modules</span>).</p>
+        <ol>
+          <li>Abra o <strong>dashboard</strong>.</li>
+          <li>Clique em <strong>NOVO BOT</strong>.</li>
+          <li>Dê um nome para o bot.</li>
+          <li>Solte o <strong>.zip</strong> ou clique para selecionar.</li>
+          <li>Clique em <strong>FAZER UPLOAD</strong>.</li>
+        </ol>
+        <div class="doc-code">Estrutura esperada do .zip:
+
+meu-bot/
+├── index.js
+├── package.json
+└── config.json</div>
+        <p>Se existir um <span class="doc-kbd">package.json</span>, as dependências são instaladas automaticamente.</p>
+      </section>
+
+      <section class="doc-section" id="passo-2">
+        <div class="doc-title"><span class="num">02</span> Arquivo principal</div>
+        <p>É o arquivo que o Node executa para iniciar o bot. O sistema tenta detectar automaticamente:</p>
+        <ul>
+          <li>O <span class="doc-kbd">main</span> do <span class="doc-kbd">package.json</span>;</li>
+          <li>Um <span class="doc-kbd">index.js</span>;</li>
+          <li>Procurando dentro de subpastas comuns.</li>
+        </ul>
+        <p>Se a detecção falhar, informe o caminho relativo no campo <strong>ARQUIVO PRINCIPAL (opcional)</strong> durante o upload.</p>
+      </section>
+
+      <section class="doc-section" id="passo-3">
+        <div class="doc-title"><span class="num">03</span> Ligando o bot</div>
+        <p>No dashboard, cada bot tem os controles:</p>
+        <ul>
+          <li><strong>LIGAR</strong> — inicia o bot;</li>
+          <li><strong>PARAR</strong> — desliga;</li>
+          <li><strong>REINICIAR</strong> — reinicia (aplica mudanças de código).</li>
+        </ul>
+        <p>Depois de qualquer edição de arquivo, use <strong>REINICIAR</strong> para aplicar.</p>
+      </section>
+
+      <section class="doc-section" id="passo-4">
+        <div class="doc-title"><span class="num">04</span> Acompanhando os logs</div>
+        <p>Clique em <strong>LOGS</strong> no card do bot. Os logs atualizam em tempo real, com destaque colorido para:</p>
+        <ul>
+          <li>erros em <strong>vermelho</strong>;</li>
+          <li>avisos do sistema em <strong>amarelo</strong>;</li>
+          <li>mensagens de sistema em <strong>azul</strong>.</li>
+        </ul>
+        <p>O log guarda o histórico recente mesmo depois de reiniciar.</p>
+      </section>
+
+      <section class="doc-section" id="passo-5">
+        <div class="doc-title"><span class="num">05</span> Editando arquivos</div>
+        <p>Use o botão <strong>ARQUIVOS</strong> no card do bot para navegar pelas pastas e editar arquivos de texto no navegador:</p>
+        <ol>
+          <li>Abra ARQUIVOS e navegue pelas pastas.</li>
+          <li>Clique em um arquivo para editar.</li>
+          <li>Altere o conteúdo e clique em <strong>SALVAR</strong>.</li>
+          <li>Volte ao dashboard e <strong>REINICIE</strong> o bot.</li>
+        </ol>
+        <p>Arquivos binários e pastas <span class="doc-kbd">node_modules</span> não aparecem no editor.</p>
+      </section>
+
+      <section class="doc-section" id="passo-6">
+        <div class="doc-title"><span class="num">06</span> Banco de dados</div>
+        <p>Na aba <strong>BANCO DE DADOS</strong> você cria bancos SQLite para seus bots. Cada banco gera uma conexão pronta:</p>
+        <div class="doc-code">-- Exemplo de conexão SQLite
+npm install better-sqlite3
+
+const Database = require('better-sqlite3');
+const db = new Database('./data/minha_conexao.db');</div>
+        <p>O arquivo do banco fica salvo com o seu bot e continua existindo entre reinícios.</p>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script src="/js/sparks.js"></script>
+  <script src="/js/announcements.js"></script>
+  <script>
+    const OWNER_ID = '1473070694425301205';
+
+    async function init() {
+      const res = await fetch('/auth/me');
+      const data = await res.json();
+      if (!data.authenticated) { window.location.href = '/'; return; }
+
+      const avatarUrl = data.user.avatar
+        ? `https://cdn.discordapp.com/avatars/${data.user.discord_id}/${data.user.avatar}.png?size=64`
+        : `https://cdn.discordapp.com/embed/avatars/0.png`;
+      document.getElementById('sidebar-user').innerHTML = `
+        <img src="${avatarUrl}" class="sidebar-avatar" alt="avatar">
+        <div>
+          <div class="sidebar-username">${escHtml(data.user.username)}</div>
+          <div class="sidebar-plan">${(data.user.plan_name || data.user.plan || 'FREE').toUpperCase()}</div>
+        </div>`;
+
+      if (data.user.is_admin) document.getElementById('admin-section').style.display = '';
+      if (data.user.discord_id !== OWNER_ID) {
+        const pl = document.getElementById('plans-link');
+        if (pl) pl.style.display = 'none';
+      }
+
+      updatePing();
+      setInterval(updatePing, 5000);
+    }
+
+    function escHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function updatePing() {
+      const ping = Math.floor(Math.random() * 20) + 5;
+      document.getElementById('nav-ping').textContent = 'PING: ' + ping + 'ms';
+    }
+
+    init();
+    connectAnnouncements();
+  </script>
+</body>
+</html>

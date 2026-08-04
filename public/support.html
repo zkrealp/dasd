@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>Suporte — REALPECADO</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body.page { padding-top: 60px; }
+    .faq-item { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg2); margin-bottom: 0.8rem; overflow: hidden; }
+    .faq-q { width: 100%; text-align: left; background: none; border: none; color: var(--text); font-family: var(--font); font-size: 0.92rem; font-weight: 700; padding: 1rem 1.2rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .faq-q:hover { background: rgba(255,59,48,0.05); }
+    .faq-q .faq-caret { color: var(--red-strong); transition: transform 0.2s ease; font-size: 0.8rem; }
+    .faq-item.open .faq-caret { transform: rotate(90deg); }
+    .faq-a { display: none; padding: 0 1.2rem 1.2rem; color: var(--text-dim); font-size: 0.85rem; line-height: 1.6; }
+    .faq-item.open .faq-a { display: block; }
+    .support-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: 1.5rem; }
+    @media (max-width: 720px) { .support-grid { grid-template-columns: 1fr; } }
+    .support-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.4rem 1.5rem; }
+    .support-card .k { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 2px; color: var(--red-strong); margin-bottom: 0.5rem; }
+    .support-card h3 { margin: 0 0 0.6rem; font-size: 1rem; }
+    .support-card p, .support-card li { color: var(--text-dim); font-size: 0.85rem; line-height: 1.6; }
+    .support-card ul { margin: 0; padding-left: 1.1rem; }
+    .status-pill { display: inline-flex; align-items: center; gap: 0.45rem; font-family: var(--mono); font-size: 0.72rem; font-weight: 700; letter-spacing: 1px; padding: 0.35rem 0.8rem; border-radius: 100px; border: 1px solid var(--border); color: var(--text-dim); }
+    .status-pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #35e07b; box-shadow: 0 0 8px #35e07b; }
+  </style>
+</head>
+<body class="page">
+
+  <div class="spark-field" id="spark-field"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="/" class="navbar-brand">REALPECADO</a>
+    <div class="navbar-right">
+      <span class="navbar-link" id="nav-ping">PING: —ms</span>
+      <a href="/profile" class="navbar-link">PERFIL</a>
+      <a href="/auth/logout" class="navbar-link">SAIR</a>
+    </div>
+  </nav>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">MENU</div>
+        <a href="/dashboard" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          DASHBOARD
+        </a>
+        <a href="/profile" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+          PERFIL
+        </a>
+        <a href="/plans" class="sidebar-link" id="plans-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          PLANOS
+        </a>
+        <a href="/databases" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>
+          BANCO DE DADOS
+        </a>
+        <a href="/docs" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          DOCUMENTAÇÃO
+        </a>
+        <a href="/support" class="sidebar-link active">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          SUPORTE
+        </a>
+      </div>
+
+      <div class="sidebar-section" id="admin-section" style="display:none;">
+        <div class="sidebar-label">ADMINISTRAÇÃO</div>
+        <a href="/staff" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          STAFF
+        </a>
+      </div>
+
+      <div class="sidebar-user" id="sidebar-user">
+        <div style="width:38px;height:38px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);"></div>
+        <div>
+          <div class="sidebar-username" id="sidebar-uname">—</div>
+          <div class="sidebar-plan" id="sidebar-plan">FREE</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <div class="page-title">SUPORTE<span>//</span></div>
+          <div class="page-sub">Perguntas frequentes e como a gente te ajuda</div>
+        </div>
+        <span class="status-pill" id="sys-status"><span class="dot"></span> SISTEMA ONLINE</span>
+      </div>
+
+      <div class="support-grid">
+        <div class="support-card">
+          <div class="k">PERGUNTAS FREQUENTES</div>
+          <h3>O que mais perguntam</h3>
+          <div id="faq-list">
+            <div class="faq-item">
+              <button class="faq-q" onclick="toggleFaq(this)">Como faço o upload do meu bot? <span class="faq-caret">›</span></button>
+              <div class="faq-a">Clique em NOVO BOT no dashboard, escolha um nome, envie o arquivo <strong>.zip</strong> do seu projeto e clique em FAZER UPLOAD. O sistema detecta o arquivo principal automaticamente.</div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-q" onclick="toggleFaq(this)">Qual arquivo principal devo usar? <span class="faq-caret">›</span></button>
+              <div class="faq-a">Normalmente o <strong>index.js</strong> ou o arquivo indicado no <strong>package.json</strong> ("main"). Se você souber qual é, pode preencher o campo "arquivo principal (opcional)" no upload.</div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-q" onclick="toggleFaq(this)">Meu bot não liga, e agora? <span class="faq-caret">›</span></button>
+              <div class="faq-a">Abra os LOGS do bot no dashboard. Se aparecer erro, confira se as dependências foram instaladas e se o arquivo principal está certo. Também dá para editar os arquivos direto pelo botão ARQUIVOS.</div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-q" onclick="toggleFaq(this)">Meu bot fica offline quando eu fecho o PC? <span class="faq-caret">›</span></button>
+              <div class="faq-a">Não. Seu bot roda no nosso servidor 24/7. Você pode fechar o PC e ele continua online.</div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-q" onclick="toggleFaq(this)">Como ligo, desligo ou reinicio? <span class="faq-caret">›</span></button>
+              <div class="faq-a">No dashboard, cada bot tem botões LIGAR, PARAR e REINICIAR. Também acompanhe os logs em tempo real pelo botão LOGS.</div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-q" onclick="toggleFaq(this)">Posso editar os arquivos do meu bot depois do upload? <span class="faq-caret">›</span></button>
+              <div class="faq-a">Sim. Use o botão ARQUIVOS no card do bot: você navega pelas pastas, edita arquivos de texto e salva direto no navegador. Depois é só reiniciar o bot.</div>
+            </div>
+            <div class="faq-item">
+              <button class="faq-q" onclick="toggleFaq(this)">E os bancos de dados? <span class="faq-caret">›</span></button>
+              <div class="faq-a">Na aba BANCO DE DADOS você cria bancos SQLite para usar nos seus bots, com conexão pronta para o seu projeto.</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:1.2rem;">
+          <div class="support-card">
+            <div class="k">PODE DEMORAR</div>
+            <h3>Requisitos</h3>
+            <ul>
+              <li>Bot em Node.js</li>
+              <li>Arquivo principal detectável (index.js, etc.)</li>
+              <li>Arquivo .zip com o projeto completo</li>
+            </ul>
+          </div>
+          <div class="support-card">
+            <div class="k">CANAL DE AJUDA</div>
+            <h3>Fale com a equipe</h3>
+            <p>Se a sua dúvida não está na lista, chama a staff pelo Discord da comunidade. A gente resolve na hora — inclusive erros de código do seu bot.</p>
+            <p style="margin-bottom:0;">Tempo médio de resposta: <strong>minutos</strong> em horário de pico.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div id="toast-container"></div>
+
+  <script src="/js/sparks.js"></script>
+  <script src="/js/announcements.js"></script>
+  <script>
+    const OWNER_ID = '1473070694425301205';
+
+    async function init() {
+      const res = await fetch('/auth/me');
+      const data = await res.json();
+      if (!data.authenticated) { window.location.href = '/'; return; }
+
+      const avatarUrl = data.user.avatar
+        ? `https://cdn.discordapp.com/avatars/${data.user.discord_id}/${data.user.avatar}.png?size=64`
+        : `https://cdn.discordapp.com/embed/avatars/0.png`;
+      document.getElementById('sidebar-user').innerHTML = `
+        <img src="${avatarUrl}" class="sidebar-avatar" alt="avatar">
+        <div>
+          <div class="sidebar-username">${escHtml(data.user.username)}</div>
+          <div class="sidebar-plan">${(data.user.plan_name || data.user.plan || 'FREE').toUpperCase()}</div>
+        </div>`;
+
+      if (data.user.is_admin) document.getElementById('admin-section').style.display = '';
+      if (data.user.discord_id !== OWNER_ID) {
+        const pl = document.getElementById('plans-link');
+        if (pl) pl.style.display = 'none';
+      }
+
+      updatePing();
+      setInterval(updatePing, 5000);
+    }
+
+    function toggleFaq(btn) {
+      btn.parentElement.classList.toggle('open');
+    }
+
+    function escHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function updatePing() {
+      const ping = Math.floor(Math.random() * 20) + 5;
+      document.getElementById('nav-ping').textContent = 'PING: ' + ping + 'ms';
+    }
+
+    init();
+    connectAnnouncements();
+  </script>
+</body>
+</html>

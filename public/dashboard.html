@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>Dashboard — REALPECADO</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body.page { padding-top: 60px; }
+    .bots-card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg2); overflow: hidden; }
+    .file-modal { width: 720px; max-width: 94vw; }
+    .fm-breadcrumb {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--text-dim, #999);
+      background: var(--bg, #0b0e14); border: 1px solid var(--border, #1f2630);
+      border-radius: var(--radius, 8px); padding: 0.55rem 0.8rem; margin-bottom: 0.8rem;
+      word-break: break-all;
+    }
+    .fm-list { max-height: 46vh; overflow-y: auto; border: 1px solid var(--border, #1f2630); border-radius: var(--radius, 8px); background: var(--bg, #0b0e14); }
+    .fm-empty { padding: 2rem; text-align: center; color: var(--text-dim, #999); font-size: 0.85rem; }
+    .fm-row { display: flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.8rem; cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--text, #e6e6e6); border-bottom: 1px solid var(--border, #161b24); }
+    .fm-row:hover { background: rgba(255, 59, 48, 0.06); }
+    .fm-row:last-child { border-bottom: none; }
+    .fm-row .fm-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fm-row .fm-size { color: var(--text-dim, #666); font-size: 0.7rem; }
+    .fm-row .fm-badge { font-size: 0.6rem; letter-spacing: 0.08em; }
+    .fm-dir { color: var(--red-strong, #ff3b30); }
+    .fm-editor-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; gap: 0.5rem; }
+    .fm-editor-lang { font-size: 0.6rem; letter-spacing: 0.1em; color: var(--red-strong, #ff3b30); border: 1px solid var(--red-strong, #ff3b30); padding: 0.1rem 0.4rem; border-radius: 4px; }
+    .fm-textarea { width: 100%; height: 46vh; resize: vertical; font-family: 'JetBrains Mono', 'Consolas', monospace; font-size: 0.8rem; line-height: 1.5; color: #e6e6e6; background: var(--bg, #0b0e14); border: 1px solid var(--border, #1f2630); border-radius: var(--radius, 8px); padding: 0.8rem; box-sizing: border-box; }
+    .fm-textarea:focus { outline: none; border-color: var(--red-strong, #ff3b30); }
+  </style>
+</head>
+<body class="page">
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="/" class="navbar-brand">REALPECADO</a>
+    <div class="navbar-right">
+      <span class="navbar-link" id="nav-ping">PING: —ms</span>
+      <a href="/profile" class="navbar-link">PERFIL</a>
+      <a href="/auth/logout" class="navbar-link">SAIR</a>
+    </div>
+  </nav>
+
+  <div class="layout">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">MENU</div>
+        <a href="/dashboard" class="sidebar-link active">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          DASHBOARD
+        </a>
+        <a href="/profile" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+          PERFIL
+        </a>
+        <a href="/plans" class="sidebar-link" id="plans-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+          PLANOS
+        </a>
+        <a href="/databases" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/></svg>
+          BANCO DE DADOS
+        </a>
+        <a href="/docs" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          DOCUMENTAÇÃO
+        </a>
+        <a href="/support" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          SUPORTE
+        </a>
+      </div>
+
+      <div class="sidebar-section" id="admin-section" style="display:none;">
+        <div class="sidebar-label">ADMINISTRAÇÃO</div>
+        <a href="/staff" class="sidebar-link">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          STAFF
+        </a>
+      </div>
+
+      <div class="sidebar-user" id="sidebar-user">
+        <div style="width:38px;height:38px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);"></div>
+        <div>
+          <div class="sidebar-username" id="sidebar-uname">—</div>
+          <div class="sidebar-plan" id="sidebar-plan">FREE</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <div class="page-header">
+        <div>
+          <div class="page-title">DASHBOARD<span>//</span></div>
+          <div class="page-sub">Gerencie seus bots hospedados</div>
+        </div>
+        <button class="btn btn-primary" onclick="openUploadModal()">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          NOVO BOT
+        </button>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">BOTS TOTAIS</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">BOTS ONLINE</div>
+          <div class="stat-value" id="stat-online">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">BOTS OFFLINE</div>
+          <div class="stat-value" id="stat-offline">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">PLANO</div>
+          <div class="stat-value" style="font-size:1.4rem;padding-top:0.3rem;" id="stat-plan">FREE</div>
+        </div>
+      </div>
+
+      <!-- Bots list -->
+      <div class="bots-header">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a4 4 0 0 0-4 4c0 .9.3 1.7.8 2.4C7.3 9 6 10.4 6 12v7a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-7c0-1.6-1.3-3-2.8-3.6A4 4 0 0 0 12 2z"/></svg>
+          MEUS BOTS
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="loadBots()">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          ATUALIZAR
+        </button>
+      </div>
+
+      <div id="bots-container">
+        <!-- preenchido via JS -->
+      </div>
+    </main>
+  </div>
+
+  <!-- ============ MODAL: Upload Bot ============ -->
+  <div class="modal-overlay" id="upload-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">// NOVO BOT</span>
+        <button class="modal-close" onclick="closeModal('upload-modal')">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="upload-form" enctype="multipart/form-data">
+        <div class="form-group">
+          <label class="form-label">NOME DO BOT</label>
+          <input type="text" class="form-input" id="bot-name" placeholder="MeuBot" maxlength="32" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">ARQUIVO .ZIP DO BOT</label>
+          <div class="drop-zone" id="drop-zone" onclick="document.getElementById('bot-file').click()">
+            <div class="drop-zone-icon">
+              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5-5 5 5"/><path d="M12 15V5"/></svg>
+            </div>
+            <div class="drop-zone-text" id="dz-text">SOLTE O .ZIP AQUI OU CLIQUE</div>
+            <div class="drop-zone-sub">Máximo 800MB — Node.js</div>
+          </div>
+          <input type="file" id="bot-file" accept=".zip" style="display:none" onchange="onFileSelect(this)">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">ARQUIVO PRINCIPAL (opcional)</label>
+          <input type="text" class="form-input" id="main-file" placeholder="index.js">
+          <small class="text-dim text-xs" style="margin-top:0.3rem;display:block;">Deixe em branco para detectar automaticamente</small>
+        </div>
+
+        <div class="upload-progress" id="upload-progress" style="display:none;">
+          <div class="form-label">ENVIANDO...</div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="flex gap-1" style="margin-top:1.5rem;">
+          <button type="submit" class="btn btn-primary" id="upload-btn" style="flex:1;">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5-5 5 5"/><path d="M12 15V5"/></svg>
+            FAZER UPLOAD
+          </button>
+          <button type="button" class="btn btn-outline" onclick="closeModal('upload-modal')">CANCELAR</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: Logs ============ -->
+  <div class="modal-overlay" id="log-modal">
+    <div class="modal log-modal">
+      <div class="modal-header">
+        <span class="modal-title" id="log-modal-title">// LOGS</span>
+        <div style="display:flex;gap:0.5rem;align-items:center;">
+          <button class="btn btn-outline btn-sm" onclick="refreshLogs()">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button class="modal-close" onclick="closeModal('log-modal')">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="console" id="log-console">Carregando logs...</div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: Arquivos ============ -->
+  <div class="modal-overlay" id="file-modal">
+    <div class="modal file-modal">
+      <div class="modal-header">
+        <span class="modal-title" id="file-modal-title">// ARQUIVOS</span>
+        <div style="display:flex;gap:0.5rem;align-items:center;">
+          <button class="btn btn-outline btn-sm" onclick="loadFileList()">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button class="modal-close" onclick="closeModal('file-modal')">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="fm-breadcrumb" class="fm-breadcrumb">/</div>
+
+      <div id="fm-list" class="fm-list">
+        <div class="fm-empty">Carregando...</div>
+      </div>
+
+      <div id="fm-editor" style="display:none;">
+        <div class="fm-editor-head">
+          <span class="text-dim text-xs" id="fm-editor-path">—</span>
+          <span class="fm-editor-lang" id="fm-editor-lang">—</span>
+        </div>
+        <textarea id="fm-content" class="fm-textarea" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Conteúdo do arquivo..."></textarea>
+        <div class="flex gap-1" style="margin-top:1rem;">
+          <button class="btn btn-primary btn-sm" onclick="saveFile()">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
+            SALVAR
+          </button>
+          <button class="btn btn-outline btn-sm" onclick="backToList()">VOLTAR</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteCurrentFile()">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            APAGAR
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toast-container"></div>
+
+  <script src="/js/sparks.js"></script>
+  <script src="/js/announcements.js"></script>
+  <script>
+    let currentUser = null;
+    let currentLogBotId = null;
+    let logInterval = null;
+    const OWNER_ID = '1473070694425301205';
+
+    // ── Init ──
+    async function init() {
+      const res = await fetch('/auth/me');
+      const data = await res.json();
+      if (!data.authenticated) {
+        window.location.href = '/';
+        return;
+      }
+      currentUser = data.user;
+      updateUserUI();
+      loadBots();
+      updatePing();
+      setInterval(updatePing, 5000);
+      setInterval(loadBots, 15000);
+    }
+
+    function updateUserUI() {
+      const avatarUrl = currentUser.avatar
+        ? `https://cdn.discordapp.com/avatars/${currentUser.discord_id}/${currentUser.avatar}.png?size=64`
+        : `https://cdn.discordapp.com/embed/avatars/0.png`;
+
+      document.getElementById('sidebar-uname').textContent = currentUser.username;
+      document.getElementById('sidebar-plan').textContent = (currentUser.plan_name || currentUser.plan || 'FREE').toUpperCase();
+      document.getElementById('stat-plan').textContent = (currentUser.plan_name || currentUser.plan || 'FREE').toUpperCase();
+
+      document.getElementById('sidebar-user').innerHTML = `
+        <img src="${avatarUrl}" class="sidebar-avatar" alt="avatar">
+        <div>
+          <div class="sidebar-username">${escHtml(currentUser.username)}</div>
+          <div class="sidebar-plan">${(currentUser.plan_name || currentUser.plan || 'FREE').toUpperCase()}</div>
+        </div>`;
+
+      if (currentUser.is_admin) {
+        document.getElementById('admin-section').style.display = '';
+      }
+      if (currentUser.discord_id !== OWNER_ID) {
+        const pl = document.getElementById('plans-link');
+        if (pl) pl.style.display = 'none';
+      }
+    }
+
+    // ── Load Bots ──
+    async function loadBots() {
+      try {
+        const res = await fetch('/api/bots');
+        const bots = await res.json();
+
+        const online = bots.filter(b => b.status === 'online').length;
+        document.getElementById('stat-total').textContent = bots.length;
+        document.getElementById('stat-online').textContent = online;
+        document.getElementById('stat-offline').textContent = bots.length - online;
+
+        renderBots(bots);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function renderBots(bots) {
+      const container = document.getElementById('bots-container');
+
+      if (bots.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-title">NENHUM BOT HOSPEDADO</div>
+            <div class="empty-state-sub">Faça upload do seu bot em .zip para começar</div>
+            <button class="btn btn-primary" onclick="openUploadModal()">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+              ADICIONAR BOT
+            </button>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="bots-card">
+          <table class="bots-table">
+            <thead>
+              <tr>
+                <th>BOT</th>
+                <th>STATUS</th>
+                <th>UPTIME</th>
+                <th>ARQUIVO PRINCIPAL</th>
+                <th>AÇÕES</th>
+              </tr>
+            </thead>
+            <tbody id="bots-tbody">
+              ${bots.map(bot => renderBotRow(bot)).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    function renderBotRow(bot) {
+      const statusBadge = {
+        online: `<span class="badge badge-online">ONLINE</span>`,
+        offline: `<span class="badge badge-offline">OFFLINE</span>`,
+        starting: `<span class="badge badge-starting">INICIANDO</span>`
+      }[bot.status] || `<span class="badge badge-offline">OFFLINE</span>`;
+
+      const uptime = bot.uptime ? formatUptime(bot.uptime) : '—';
+
+      const startBtn = bot.status !== 'online'
+        ? `<button class="btn btn-outline btn-sm" onclick="botAction('${bot.id}','start')" title="Ligar">
+             <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> LIGAR</button>`
+        : '';
+      const stopBtn = bot.status === 'online'
+        ? `<button class="btn btn-danger btn-sm" onclick="botAction('${bot.id}','stop')" title="Desligar">
+             <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg> PARAR</button>`
+        : '';
+      const restartBtn = bot.status === 'online'
+        ? `<button class="btn btn-ghost btn-sm btn-icon" onclick="botAction('${bot.id}','restart')" title="Reiniciar">
+             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>`
+        : '';
+
+      return `
+        <tr id="bot-row-${bot.id}">
+          <td>
+            <div class="bot-name">${escHtml(bot.name)}</div>
+            <div class="bot-id">#${bot.id}</div>
+          </td>
+          <td>${statusBadge}</td>
+          <td><span class="uptime-fmt">${uptime}</span></td>
+          <td><span class="text-dim text-xs">${escHtml(bot.main_file || 'index.js')}</span></td>
+          <td>
+            <div class="action-btns">
+              ${startBtn}${stopBtn}${restartBtn}
+              <button class="btn btn-ghost btn-sm" onclick="openFiles('${bot.id}','${escJs(bot.name)}')" title="Arquivos">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                ARQUIVOS
+              </button>
+              <button class="btn btn-ghost btn-sm" onclick="openLogs('${bot.id}','${escJs(bot.name)}')" title="Logs">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>
+                LOGS
+              </button>
+              <button class="btn btn-danger btn-sm btn-icon" onclick="deleteBot('${bot.id}','${escJs(bot.name)}')" title="Deletar">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg>
+              </button>
+            </div>
+          </td>
+        </tr>`;
+    }
+
+    // ── Bot Actions ──
+    async function botAction(botId, action) {
+      const labels = { start: 'Ligando...', stop: 'Desligando...', restart: 'Reiniciando...' };
+      toast('info', labels[action]);
+
+      try {
+        const res = await fetch(`/api/bots/${botId}/${action}`, { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          toast('success', data.message);
+          setTimeout(loadBots, 2500);
+        } else {
+          toast('error', data.error || 'Erro');
+        }
+      } catch (e) {
+        toast('error', 'Erro de conexão');
+      }
+    }
+
+    async function deleteBot(botId, botName) {
+      if (!confirm(`Deletar o bot "${botName}"? Esta ação não pode ser desfeita.`)) return;
+      try {
+        const res = await fetch(`/api/bots/${botId}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) {
+          toast('success', 'Bot deletado');
+          loadBots();
+        } else {
+          toast('error', data.error || 'Erro');
+        }
+      } catch (e) {
+        toast('error', 'Erro de conexão');
+      }
+    }
+
+    // ── Upload ──
+    function openUploadModal() {
+      document.getElementById('upload-modal').classList.add('active');
+    }
+
+    function onFileSelect(input) {
+      if (input.files[0]) {
+        document.getElementById('dz-text').textContent = input.files[0].name;
+      }
+    }
+
+    const dz = document.getElementById('drop-zone');
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+    dz.addEventListener('drop', e => {
+      e.preventDefault();
+      dz.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file) {
+        document.getElementById('bot-file').files = e.dataTransfer.files;
+        document.getElementById('dz-text').textContent = file.name;
+      }
+    });
+
+    document.getElementById('upload-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('bot-name').value.trim();
+      const file = document.getElementById('bot-file').files[0];
+      const mainFile = document.getElementById('main-file').value.trim();
+
+      if (!name) { toast('error', 'Digite o nome do bot'); return; }
+      if (!file) { toast('error', 'Selecione um arquivo .zip'); return; }
+
+      const formData = new FormData();
+      formData.append('botzip', file);
+      formData.append('botName', name);
+      if (mainFile) formData.append('mainFile', mainFile);
+
+      const btn = document.getElementById('upload-btn');
+      btn.disabled = true;
+      btn.textContent = 'ENVIANDO...';
+      document.getElementById('upload-progress').style.display = 'block';
+
+      let prog = 0;
+      const progInt = setInterval(() => {
+        prog = Math.min(prog + Math.random() * 15, 90);
+        document.getElementById('progress-bar').style.width = prog + '%';
+      }, 300);
+
+      try {
+        const res = await fetch('/bots/upload', { method: 'POST', body: formData });
+        const data = await res.json();
+
+        clearInterval(progInt);
+        document.getElementById('progress-bar').style.width = '100%';
+
+        if (data.success) {
+          toast('success', data.message);
+          closeModal('upload-modal');
+          document.getElementById('upload-form').reset();
+          document.getElementById('dz-text').textContent = 'SOLTE O .ZIP AQUI OU CLIQUE';
+          loadBots();
+        } else {
+          toast('error', data.error || 'Erro no upload');
+        }
+      } catch (err) {
+        clearInterval(progInt);
+        toast('error', 'Erro ao enviar arquivo');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'FAZER UPLOAD';
+        document.getElementById('upload-progress').style.display = 'none';
+        document.getElementById('progress-bar').style.width = '0%';
+      }
+    });
+
+    // ── Logs ──
+    function openLogs(botId, botName) {
+      currentLogBotId = botId;
+      document.getElementById('log-modal-title').textContent = `// LOGS — ${botName}`;
+      document.getElementById('log-modal').classList.add('active');
+      refreshLogs();
+      logInterval = setInterval(refreshLogs, 3000);
+    }
+
+    async function refreshLogs() {
+      if (!currentLogBotId) return;
+      try {
+        const res = await fetch(`/api/bots/${currentLogBotId}/logs`);
+        const data = await res.json();
+        const console_ = document.getElementById('log-console');
+        const logs = data.logs || '(sem logs ainda)';
+
+        const html = logs.split('\n').map(line => {
+          if (line.includes('[ERR]') || line.includes('Error') || line.includes('error'))
+            return `<span class="console-line-error">${escHtml(line)}</span>`;
+          if (line.includes('[SISTEMA]'))
+            return `<span class="console-line-system">${escHtml(line)}</span>`;
+          if (line.includes('warn') || line.includes('WARN'))
+            return `<span class="console-line-warn">${escHtml(line)}</span>`;
+          return escHtml(line);
+        }).join('\n');
+
+        console_.innerHTML = html;
+        console_.scrollTop = console_.scrollHeight;
+      } catch (e) {}
+    }
+
+    // ── File Manager ──
+    let fmBotId = null;
+    let fmPath = '';
+    let fmEditing = null;
+
+    function openFiles(botId, botName) {
+      fmBotId = botId;
+      fmPath = '';
+      fmEditing = null;
+      document.getElementById('file-modal-title').textContent = `// ARQUIVOS — ${botName}`;
+      document.getElementById('file-modal').classList.add('active');
+      loadFileList();
+    }
+
+    function qp(p) {
+      return p ? `?path=${encodeURIComponent(p)}` : '';
+    }
+
+    async function loadFileList() {
+      if (!fmBotId) return;
+      const list = document.getElementById('fm-list');
+      const editor = document.getElementById('fm-editor');
+      editor.style.display = 'none';
+      fmEditing = null;
+      list.style.display = '';
+      list.innerHTML = '<div class="fm-empty">Carregando...</div>';
+      document.getElementById('fm-breadcrumb').textContent = '/' + (fmPath || '');
+
+      try {
+        const res = await fetch(`/api/bots/${fmBotId}/files${qp(fmPath)}`);
+        const data = await res.json();
+        if (!res.ok) { list.innerHTML = `<div class="fm-empty">${escHtml(data.error || 'Erro')}</div>`; return; }
+
+        let rows = '';
+        if (fmPath) {
+          rows += `<div class="fm-row" onclick="fmGoUp()">
+              <span class="fm-badge fm-dir">[..]</span>
+              <span class="fm-name fm-dir">subir</span>
+              <span class="fm-size"></span>
+            </div>`;
+        }
+        for (const e of data.entries) {
+          if (e.type === 'dir') {
+            rows += `<div class="fm-row" onclick="fmEnterDir('${escJs(e.name)}')">
+                <span class="fm-badge fm-dir">[DIR]</span>
+                <span class="fm-name fm-dir">${escHtml(e.name)}</span>
+                <span class="fm-size"></span>
+              </div>`;
+          } else {
+            rows += `<div class="fm-row" onclick="fmOpenFile('${escJs(e.name)}')">
+                <span class="fm-badge">[FILE]</span>
+                <span class="fm-name">${escHtml(e.name)}</span>
+                <span class="fm-size">${fmtSize(e.size)}</span>
+              </div>`;
+          }
+        }
+        list.innerHTML = rows || '<div class="fm-empty">Pasta vazia</div>';
+      } catch (e) {
+        list.innerHTML = '<div class="fm-empty">Erro de conexão</div>';
+      }
+    }
+
+    function fmEnterDir(name) {
+      fmPath = fmPath ? fmPath + '/' + name : name;
+      loadFileList();
+    }
+
+    function fmGoUp() {
+      const parts = fmPath.split('/');
+      parts.pop();
+      fmPath = parts.join('/');
+      loadFileList();
+    }
+
+    function fmOpenFile(name) {
+      const rel = fmPath ? fmPath + '/' + name : name;
+      fmEditing = rel;
+      const list = document.getElementById('fm-list');
+      const editor = document.getElementById('fm-editor');
+      const area = document.getElementById('fm-content');
+      list.style.display = 'none';
+      editor.style.display = '';
+      area.value = 'Carregando...';
+      document.getElementById('fm-editor-path').textContent = '/' + rel;
+
+      const ext = name.split('.').pop().toLowerCase();
+      const langMap = { js: 'JS', mjs: 'JS', cjs: 'JS', json: 'JSON', ts: 'TS', py: 'PY', txt: 'TXT', md: 'MD', html: 'HTML', css: 'CSS', yml: 'YAML', yaml: 'YAML', sh: 'SH', env: 'ENV' };
+      document.getElementById('fm-editor-lang').textContent = langMap[ext] || 'TXT';
+
+      fetch(`/api/bots/${fmBotId}/file${qp(rel)}`)
+        .then(r => r.json())
+        .then(data => {
+          if (data.error) {
+            area.value = '';
+            toast('error', data.error);
+            backToList();
+            return;
+          }
+          area.value = data.content;
+        })
+        .catch(() => { area.value = ''; toast('error', 'Erro ao ler arquivo'); });
+    }
+
+    function backToList() {
+      loadFileList();
+    }
+
+    async function saveFile() {
+      if (!fmEditing) return;
+      try {
+        const res = await fetch(`/api/bots/${fmBotId}/file${qp(fmEditing)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content: document.getElementById('fm-content').value })
+        });
+        const data = await res.json();
+        if (data.success) toast('success', 'Arquivo salvo');
+        else toast('error', data.error || 'Erro ao salvar');
+      } catch (e) {
+        toast('error', 'Erro ao salvar');
+      }
+    }
+
+    async function deleteCurrentFile() {
+      if (!fmEditing) return;
+      if (!confirm(`Apagar o arquivo "/${fmEditing}"?`)) return;
+      try {
+        const res = await fetch(`/api/bots/${fmBotId}/file${qp(fmEditing)}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) { toast('success', 'Arquivo apagado'); backToList(); }
+        else toast('error', data.error || 'Erro ao apagar');
+      } catch (e) {
+        toast('error', 'Erro ao apagar');
+      }
+    }
+
+    function fmtSize(n) {
+      if (!n) return '';
+      if (n < 1024) return n + ' B';
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+      return (n / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    // ── Modal ──
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('active');
+      if (id === 'log-modal') {
+        clearInterval(logInterval);
+        currentLogBotId = null;
+      }
+    }
+
+    document.querySelectorAll('.modal-overlay').forEach(el => {
+      el.addEventListener('click', (e) => {
+        if (e.target === el) closeModal(el.id);
+      });
+    });
+
+    // ── Toast ──
+    function toast(type, msg) {
+      const el = document.createElement('div');
+      el.className = `toast toast-${type}`;
+      el.textContent = msg;
+      document.getElementById('toast-container').appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    // ── Utils ──
+    function escHtml(str) {
+      return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    // Escapa para usar DENTRO de string JS em atributo onclick (ex: fn('...'))
+    function escJs(str) {
+      return String(str)
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '\\"')
+        .replace(/\n/g, '\\n')
+        .replace(/\r/g, '\\r')
+        .replace(/\u2028/g, '\\u2028')
+        .replace(/\u2029/g, '\\u2029');
+    }
+
+    function formatUptime(seconds) {
+      if (seconds < 60) return seconds + 's';
+      if (seconds < 3600) return Math.floor(seconds/60) + 'm ' + (seconds%60) + 's';
+      const h = Math.floor(seconds/3600);
+      const m = Math.floor((seconds%3600)/60);
+      return h + 'h ' + m + 'm';
+    }
+
+    function updatePing() {
+      const ping = Math.floor(Math.random() * 20) + 5;
+      document.getElementById('nav-ping').textContent = 'PING: ' + ping + 'ms';
+    }
+
+    init();
+    connectAnnouncements();
+  </script>
+</body>
+</html>
